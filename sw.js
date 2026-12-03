@@ -1,6 +1,6 @@
 /* Mode hors ligne : les pages sont gardées en mémoire après la première ouverture.
    Avec internet, la version la plus récente est toujours récupérée en priorité. */
-var V='eps-v8';
+var V='eps-v9';
 var FICHIERS=['./','index.html','tournoi.html','biathlon.html','demifond.html','natation.html','eva6eps.html','orientation.html'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(V).then(function(c){
