@@ -955,6 +955,7 @@ var PARAM=(function(){
     {id:'nuit',nom:'Nuit',sombre:1,c:{encre:'#e8edf5',accent:'#ff7a6b',accent2:'#4aa3c7',ok:'#4cc38a',bg:'#0e1522',tint:'#1e2a45',bord:'#2f3e5c',muted:'#9fb0c6',carte:'#17213a',entete:'#0a101c'}},
     {id:'noel',nom:'🎄 Noël',c:{encre:'#3b0d12',accent:'#c1121f',accent2:'#1e6b3a',ok:'#1e8a4c',bg:'#fbf4ec',tint:'#f6e6dc',bord:'#e6cdbd',muted:'#7d5a55',entete:'#7a0c16'}},
     {id:'noelnuit',nom:'🎅 Nuit de Noël',sombre:1,c:{encre:'#f7efe4',accent:'#ff4d5e',accent2:'#3ddc84',ok:'#5bd68f',bg:'#0b1a14',tint:'#1c3a2b',bord:'#2f5a42',muted:'#a9c6b4',carte:'#13281e',entete:'#06120c'}},
+    {id:'anniv',nom:'🎂 Anniversaire',c:{encre:'#3a1146',accent:'#e0368a',accent2:'#7b3fe4',ok:'#1f9d6b',bg:'#fff5fb',tint:'#fbe6f3',bord:'#efcfe3',muted:'#8a5a7c',entete:'#9b1d73'}},
     {id:'hiver',nom:'❄️ Hiver',c:{encre:'#12304a',accent:'#2b7bb9',accent2:'#4fa3d1',ok:'#2e8b57',bg:'#f1f7fc',tint:'#e1eef8',bord:'#c9dcec',muted:'#587390'}},
     {id:'automne',nom:'🍂 Automne',c:{encre:'#3a1d0c',accent:'#c4561a',accent2:'#8a5a1e',ok:'#5b7f2e',bg:'#fbf3e8',tint:'#f3e3cf',bord:'#e3cdb0',muted:'#80654c'}},
     {id:'printemps',nom:'🌸 Printemps',c:{encre:'#3b1e33',accent:'#d6336c',accent2:'#3f9b6a',ok:'#2e8b57',bg:'#fdf4f8',tint:'#f8e4ee',bord:'#ebcfdd',muted:'#86607a'}},
@@ -964,12 +965,13 @@ var PARAM=(function(){
   var AMB=[
     {id:'noel',nom:'🎄 Noël',p:{theme:'noel',fond:'noel',boutons:'noel',fondInt:'doux'}},
     {id:'noelnuit',nom:'🎅 Nuit de Noël',p:{theme:'noelnuit',fond:'noel',boutons:'noel',fondInt:'vif'}},
+    {id:'anniv',nom:'🎂 Anniversaire',p:{theme:'anniv',fond:'anniv',boutons:'degrade',fondInt:'vif'}},
     {id:'hiver',nom:'❄️ Hiver',p:{theme:'hiver',fond:'neige',boutons:'glace',fondInt:'doux'}},
     {id:'automne',nom:'🍂 Automne',p:{theme:'automne',fond:'feuilles',boutons:'degrade',fondInt:'doux'}},
     {id:'printemps',nom:'🌸 Printemps',p:{theme:'printemps',fond:'petales',boutons:'degrade',fondInt:'doux'}},
     {id:'espace',nom:'🚀 Espace',p:{theme:'espace',fond:'etoiles',boutons:'pulse',fondInt:'vif'}}
   ];
-  var DEF={theme:'ocean',taille:100,densite:'normal',arrondi:'normal',police:'standard',menus:'liste',tactile:0,bandeau:'compact',fond:'aucun',fondInt:'doux',fondVit:'normal',boutons:'standard'};
+  var DEF={theme:'ocean',taille:100,densite:'normal',arrondi:'normal',police:'standard',menus:'liste',tactile:0,bandeau:'compact',fond:'aucun',fondInt:'doux',fondVit:'normal',boutons:'standard',nomAnniv:''};
   var P=Object.assign({},DEF);
   try{var d=JSON.parse(localStorage.getItem(CLE)||'null');if(d&&typeof d==='object')P=Object.assign(P,d);}catch(e){}
   var POLICES={standard:'system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif',lisible:'Verdana,Geneva,"DejaVu Sans",sans-serif',arrondie:'"Trebuchet MS","Segoe UI",Arial Rounded MT Bold,sans-serif',classique:'Georgia,Cambria,"Times New Roman",serif'};
@@ -1015,7 +1017,7 @@ var PARAM=(function(){
       var b=function(col,r,x,y){return 'radial-gradient(circle at '+x+'px '+y+'px,'+rgba(col,al*1.6)+' 0,'+rgba(col,al*1.1)+' '+(r-3)+'px,'+rgba(col,al*.2)+' '+r+'px,transparent '+(r+1)+'px)';};
       o+='body::before{left:0;right:0;top:0;height:calc(100% + 720px);background:'+b(A,9,40,50)+' 0 0/120px 120px,'+b(B,16,70,110)+' 0 0/240px 240px,'+b(V,28,180,200)+' 0 0/360px 360px,'+b(Q,12,200,60)+' 0 0/240px 240px;animation:paUp '+d(70)+' linear infinite;'+ap+'}';
       kf='@keyframes paUp{from{transform:translateY(0)}to{transform:translateY(-720px)}}';
-    }else if(P.fond==='confettis'){
+    }else if(P.fond==='confettis'||P.fond==='anniv'){
       var cf=function(col,x,y){return 'radial-gradient(circle at '+x+'px '+y+'px,'+rgba(col,al*2.2)+' 0,'+rgba(col,al*2.2)+' 4px,transparent 5px)';};
       o+='body::before{left:0;right:0;top:-720px;height:calc(100% + 720px);background:'+cf(K,20,30)+' 0 0/120px 120px,'+cf(Q,80,70)+' 0 0/120px 120px,'+cf(Y,50,100)+' 0 0/120px 120px,'+cf(G,100,15)+' 0 0/240px 240px,'+cf(V,30,150)+' 0 0/240px 240px;animation:paDn '+d(45)+' linear infinite;'+ap+'}';
       kf='@keyframes paDn{from{transform:translateY(0)}to{transform:translateY(720px)}}';
@@ -1143,7 +1145,7 @@ var PARAM=(function(){
     if(P.densite==='compact')o+='.carte{padding:8px 11px!important;margin-bottom:10px!important}main{padding:10px!important}.btn,nav button,.sous button,input,select{min-height:34px!important}table td,table th{padding-top:3px!important;padding-bottom:3px!important}';
     if(P.densite==='aere')o+='.carte{padding:20px 22px!important;margin-bottom:22px!important}main{padding:22px!important}table td,table th{padding-top:11px!important;padding-bottom:11px!important}';
     if(P.tactile)o+='.btn,nav button,.sous button,.chip-p,input,select,.eqj,.pa-seg button{min-height:54px!important;font-size:17px!important}';
-    o+='html.en-portail #fs{display:none!important}@media print{.pa-pere{display:none!important}}@keyframes paPere{0%{transform:translate(0,0) rotate(-14deg)}25%{transform:translate(28px,27vh) rotate(12deg)}50%{transform:translate(-24px,55vh) rotate(-12deg)}75%{transform:translate(26px,82vh) rotate(12deg)}100%{transform:translate(-8px,118vh) rotate(-8deg)}}';
+    o+='html.en-portail #fs{display:none!important}@media print{.pa-pere{display:none!important}}@keyframes paBallon{0%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(20px,-60vh) rotate(8deg)}100%{transform:translate(-10px,-125vh) rotate(-5deg)}}.pa-gat{font-size:62px!important}.pa-bulle{position:absolute;left:84px;bottom:14px;background:#fff;color:#7b2a6a;border:2px solid #e0368a;border-radius:16px;padding:8px 14px;font:700 16px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25);max-width:min(60vw,420px);white-space:normal;line-height:1.25}.pa-bulle:before{content:"";position:absolute;left:-10px;bottom:12px;border:8px solid transparent;border-right-color:#e0368a;border-left:0}.pa-bulle b{color:#e0368a}@media(max-width:700px){.pa-bulle{left:60px;font-size:13px}.pa-gat{font-size:44px!important}}@keyframes paTrainD{from{transform:translateX(-30vw)}to{transform:translateX(112vw)}}@keyframes paTrainG{from{transform:translateX(112vw)}to{transform:translateX(-30vw)}}@keyframes paChute{0%{transform:translate(0,0) rotate(-10deg)}50%{transform:translate(18px,55vh) rotate(14deg)}100%{transform:translate(-14px,112vh) rotate(-8deg)}}@keyframes paMonte{0%{transform:translateY(0)}40%,60%{transform:translateY(-90px)}100%{transform:translateY(0)}}#pa-sapins{position:fixed;left:0;right:0;bottom:0;height:0;z-index:40;pointer-events:none}.pa-sap{position:absolute;bottom:2px;font-size:46px;line-height:1;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));animation:paTw2 2.4s ease-in-out infinite alternate}.pa-sap small{display:block;font-size:20px;margin-top:-8px;letter-spacing:-2px}.pa-sap.g{left:6px}.pa-sap.d{right:6px;animation-delay:.9s}@keyframes paTw2{from{filter:drop-shadow(0 2px 4px rgba(0,0,0,.3)) brightness(.92)}to{filter:drop-shadow(0 0 10px rgba(255,214,90,.9)) brightness(1.15)}}@media(max-width:700px){.pa-sap{font-size:32px}.pa-sap small{font-size:14px}}@keyframes paPere{0%{transform:translate(0,0) rotate(-14deg)}25%{transform:translate(28px,27vh) rotate(12deg)}50%{transform:translate(-24px,55vh) rotate(-12deg)}75%{transform:translate(26px,82vh) rotate(12deg)}100%{transform:translate(-8px,118vh) rotate(-8deg)}}';
     o+=fondCss(t)+boutonsCss(t);
     o+='@media (prefers-reduced-motion:reduce){body::before,body::after,.btn,nav button,.chip,.pa-opt,.pa-seg button{animation-play-state:paused!important}}';
     return o+'}';
@@ -1194,6 +1196,7 @@ var PARAM=(function(){
     var a=e.target.closest&&e.target.closest('[data-pa]');if(!a)return;
     e.preventDefault();e.stopPropagation();
     var k=a.dataset.pa,val=a.dataset.v;
+    if(k==='verrou'){verrouProf();return;}
     if(k==='raz'){P=Object.assign({},DEF);}
     else if(k==='ambiance'){var am=AMB.find(function(x){return x.id===val;});if(am)Object.assign(P,am.p);}
     else if(k==='tactile'){P.tactile=P.tactile?0:1;}
@@ -1202,13 +1205,20 @@ var PARAM=(function(){
     sauver();appliquer();if(PARAM.rerender)PARAM.rerender();
     try{if(PARAM.onChange)PARAM.onChange();}catch(x){}
   },true);
+  document.addEventListener('input',function(e){
+    var t=e.target;if(!t||!t.dataset||!t.dataset.pan)return;
+    P[t.dataset.pan]=String(t.value||'').slice(0,40);sauver();appliquer();
+    try{if(PARAM.onChange)PARAM.onChange();}catch(x){}
+  },true);
   function opt(k,val,label,extra){return '<button class="pa-opt'+(String(P[k])===String(val)?' on':'')+'" data-pa="'+k+'" data-v="'+val+'">'+label+(extra||'')+'</button>';}
   function vue(){
-    var h='<div class="carte"><h2>🎨 Paramètres de l\'application</h2><p class="muted" style="margin:0 0 10px">Les changements s\'appliquent tout de suite et sont mémorisés sur cette tablette. L\'impression des coupons et des attestations n\'est pas modifiée.</p>'
+    var h='<div class="carte" style="border:2px solid #f26b00"><div class="pa-row"><button class="pa-opt" data-pa="verrou" style="background:linear-gradient(135deg,#ff9a3c,#f26b00);color:#fff;border-color:#b84a00;font-weight:800">🔒 Verrouiller l\'espace professeur</button><small class="muted">À faire une fois tes réglages terminés : le code sera redemandé, même sur la tablette maître.</small></div></div>'
+      +'<div class="carte"><h2>🎨 Paramètres de l\'application</h2><p class="muted" style="margin:0 0 10px">Les changements s\'appliquent tout de suite et sont mémorisés sur cette tablette. L\'impression des coupons et des attestations n\'est pas modifiée.</p>'
       +'<h3 class="pa-t">Ambiances toutes prêtes <small style="font-weight:400">(thème + fond + boutons en un clic)</small></h3><div class="pa-row">'+AMB.map(function(a){return '<button class="pa-opt" data-pa="ambiance" data-v="'+a.id+'">'+a.nom+'</button>';}).join('')+'</div>'
       +'<h3 class="pa-t">Thème de couleurs</h3><div class="pa-themes">'
       +THEMES.map(function(t){var c=t.c;return '<button class="pa-th'+(P.theme===t.id?' on':'')+'" data-pa="theme" data-v="'+t.id+'"><span class="pa-sw" style="background:'+(c.bg)+'"><i style="background:'+(c.entete||c.encre)+'"></i><i style="background:'+c.accent2+'"></i><i style="background:'+c.accent+'"></i></span><b>'+t.nom+'</b></button>';}).join('')+'</div>'
-      +'<h3 class="pa-t">Fond animé <small style="font-weight:400">(derrière les cartes, sans gêner la lecture)</small></h3><div class="pa-row">'+opt('fond','aucun','⛔ Aucun')+opt('fond','aurore','🌌 Aurore')+opt('fond','tournant','🌀 Dégradé tournant')+opt('fond','bulles','🫧 Bulles')+opt('fond','vagues','🌊 Vagues')+opt('fond','etoiles','✨ Étoiles')+opt('fond','grille','🕹️ Grille néon')+opt('fond','confettis','🎉 Confettis')+opt('fond','neige','❄️ Neige')+opt('fond','noel','🎄 Noël (neige + guirlande)')+opt('fond','feuilles','🍂 Feuilles')+opt('fond','petales','🌸 Pétales')+opt('fond','pluie','🌧️ Pluie')+opt('fond','lucioles','🪄 Lucioles')+'</div>'
+      +'<h3 class="pa-t">🎂 Nom de la personne à fêter <small style="font-weight:400">(pour le fond « Anniversaire »)</small></h3><div class="pa-row"><input type="text" data-pan="nomAnniv" maxlength="40" placeholder="Ex. : Léa" autocomplete="off" value="'+String(P.nomAnniv||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')+'" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid var(--bord);min-width:220px;background:var(--carte);color:var(--encre)"></div>'
+      +'<h3 class="pa-t">Fond animé <small style="font-weight:400">(derrière les cartes, sans gêner la lecture)</small></h3><div class="pa-row">'+opt('fond','aucun','⛔ Aucun')+opt('fond','aurore','🌌 Aurore')+opt('fond','tournant','🌀 Dégradé tournant')+opt('fond','bulles','🫧 Bulles')+opt('fond','vagues','🌊 Vagues')+opt('fond','etoiles','✨ Étoiles')+opt('fond','grille','🕹️ Grille néon')+opt('fond','confettis','🎉 Confettis')+opt('fond','anniv','🎂 Anniversaire (gâteau, cadeau, ballons)')+opt('fond','neige','❄️ Neige')+opt('fond','noel','🎄 Noël (neige + guirlande)')+opt('fond','feuilles','🍂 Feuilles')+opt('fond','petales','🌸 Pétales')+opt('fond','pluie','🌧️ Pluie')+opt('fond','lucioles','🪄 Lucioles')+'</div>'
       +'<div class="pa-row" style="margin-top:8px"><span class="muted">Intensité :</span>'+opt('fondInt','doux','Douce')+opt('fondInt','vif','Vive')+'<span class="muted" style="margin-left:10px">Mouvement :</span>'+opt('fondVit','normal','Normal')+opt('fondVit','lent','Lent')+opt('fondVit','fixe','Figé')+'</div>'
       +'<h3 class="pa-t">Boutons colorés</h3><div class="pa-row">'+opt('boutons','standard','Standard')+opt('boutons','degrade','🎨 Dégradés')+opt('boutons','fluo','💡 Fluo')+opt('boutons','anime','🌈 Dégradés animés')+opt('boutons','arcenciel','🦄 Arc-en-ciel animé')+opt('boutons','noel','🎄 Noël')+opt('boutons','glace','🧊 Glace brillante')+opt('boutons','pulse','💓 Pulsation')+'</div>'
       +'<p class="muted" style="margin:6px 0 0;font-size:13px">Si la tablette a l\'option « Réduire les animations » activée, les mouvements sont figés automatiquement.</p>'
@@ -1226,7 +1236,7 @@ var PARAM=(function(){
   }
   new MutationObserver(planifier).observe(document.documentElement,{childList:true,subtree:true});
   /* ----- apparence partagée : la tablette maître l'envoie aux tablettes élèves ----- */
-  var CLES_PARTAGE=['theme','fond','fondInt','fondVit','boutons'];
+  var CLES_PARTAGE=['theme','fond','fondInt','fondVit','boutons','nomAnniv'];
   function partage(){var o={};CLES_PARTAGE.forEach(function(k){o[k]=P[k];});return o;}
   function recevoir(p){
     if(!p||typeof p!=='object')return;var ch=false;
@@ -1236,17 +1246,45 @@ var PARAM=(function(){
   /* ----- père Noël qui tombe de temps en temps (fond « Noël ») ----- */
   var tPere=null;
   function pereNoel(){
-    if(P.fond!=='noel'||P.fondVit==='fixe'||document.hidden)return;
+    if((P.fond!=='noel'&&P.fond!=='anniv')||P.fondVit==='fixe'||document.hidden)return;
     try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;}catch(e){}
-    var e=document.createElement('div');e.className='pa-pere';e.setAttribute('aria-hidden','true');e.textContent='🎅';
-    var dur=(P.fondVit==='lent'?16:9)+Math.random()*3;
-    e.style.cssText='position:fixed;top:-90px;left:'+Math.round(6+Math.random()*80)+'vw;font-size:'+Math.round(54+Math.random()*26)+'px;z-index:70;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));animation:paPere '+dur.toFixed(1)+'s linear forwards';
-    document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},dur*1000+500);
+    var anniv=P.fond==='anniv',nm=String(P.nomAnniv||'').trim();
+    var sc=anniv?['ballons','confettis','banniere','banniere','gateau']:['pere','traineau','cadeaux','rennes','flocons','bonhomme'],k=sc[Math.floor(Math.random()*sc.length)],lent=P.fondVit==='lent';
+    var mk=function(txt,css,dur,anim){
+      var e=document.createElement('div');e.className='pa-pere';e.setAttribute('aria-hidden','true');e.textContent=txt;
+      e.style.cssText='position:fixed;z-index:70;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35));white-space:nowrap;'+css+';animation:'+anim+' '+dur.toFixed(1)+'s linear forwards';
+      document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},dur*1000+700);return e;
+    };
+    var R=Math.random,dur=(lent?16:9)+R()*3;
+    if(k==='ballons'){var nb=5+Math.floor(R()*4),bl=['🎈','🎈','🎈','🎉'];for(var q=0;q<nb;q++)(function(q){setTimeout(function(){mk(bl[Math.floor(R()*bl.length)],'bottom:-80px;left:'+Math.round(3+R()*90)+'vw;font-size:'+Math.round(40+R()*26)+'px',(lent?16:9)+R()*3,'paBallon');},q*500);})(q);}
+    else if(k==='confettis'){var nc=10+Math.floor(R()*5),cg=['🎉','🎊','✨','🥳','🎁'];for(var c2=0;c2<nc;c2++)(function(c2){setTimeout(function(){mk(cg[Math.floor(R()*cg.length)],'top:-50px;left:'+Math.round(2+R()*94)+'vw;font-size:'+Math.round(24+R()*24)+'px',(lent?13:7)+R()*3,'paChute');},c2*330);})(c2);}
+    else if(k==='banniere'){mk('🎂 Joyeux anniversaire'+(nm?' '+nm:'')+' ! 🎉','top:'+Math.round(10+R()*40)+'vh;left:0;font:800 '+Math.round(30+R()*14)+'px system-ui,sans-serif;color:#e0368a;text-shadow:0 2px 0 #fff,0 0 12px #fff,0 3px 8px rgba(0,0,0,.3)',(lent?24:14),R()<.5?'paTrainD':'paTrainG');}
+    else if(k==='gateau'){mk('🎂','bottom:-90px;left:'+Math.round(8+R()*80)+'vw;font-size:'+Math.round(70+R()*20)+'px',(lent?10:6),'paMonte');}
+    else if(k==='pere'){mk('🎅','top:-90px;left:'+Math.round(6+R()*80)+'vw;font-size:'+Math.round(54+R()*26)+'px',dur,'paPere');}
+    else if(k==='traineau'){var d=(lent?26:15)+R()*3,y=Math.round(8+R()*38),sens=R()<.5;mk(sens?'🦌🦌🦌🛷':'🛷🦌🦌🦌','top:'+y+'vh;left:0;font-size:'+Math.round(46+R()*18)+'px',d,sens?'paTrainD':'paTrainG');}
+    else if(k==='rennes'){var d2=(lent?24:14)+R()*3;mk('🦌🦌','bottom:'+Math.round(2+R()*10)+'vh;left:0;font-size:'+Math.round(40+R()*14)+'px',d2,'paTrainD');}
+    else if(k==='cadeaux'){var n=4+Math.floor(R()*3),g=['🎁','🎁','🎀','⭐','🍬'];for(var i=0;i<n;i++)(function(i){setTimeout(function(){mk(g[Math.floor(R()*g.length)],'top:-60px;left:'+Math.round(4+R()*88)+'vw;font-size:'+Math.round(30+R()*20)+'px',(lent?14:8)+R()*3,'paChute');},i*650);})(i);}
+    else if(k==='flocons'){var m=9+Math.floor(R()*5);for(var j=0;j<m;j++)(function(j){setTimeout(function(){mk(R()<.8?'❄️':'⛄','top:-50px;left:'+Math.round(2+R()*94)+'vw;font-size:'+Math.round(22+R()*26)+'px',(lent?13:7)+R()*3,'paChute');},j*350);})(j);}
+    else{mk('⛄','bottom:-80px;left:'+Math.round(6+R()*84)+'vw;font-size:'+Math.round(56+R()*22)+'px',(lent?10:6),'paMonte');}
+  }
+  /* sapins fixes en bas de l'écran (thème Noël) */
+  function sapins(){
+    var old=document.getElementById('pa-sapins'),f=P.fond;
+    if(f!=='noel'&&f!=='anniv'){if(old)old.remove();return;}
+    var nm=String(P.nomAnniv||'').trim(),sig=f+'|'+nm;
+    if(old&&old.dataset.sig===sig)return;
+    if(old)old.remove();
+    var e=document.createElement('div');e.id='pa-sapins';e.className='pa-pere';e.setAttribute('aria-hidden','true');e.dataset.sig=sig;
+    var esc=function(t){return t.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+    e.innerHTML=f==='noel'?'<span class="pa-sap g">🎄<small>🎁🎁</small></span><span class="pa-sap d">🎄<small>🎁</small></span>'
+      :'<span class="pa-sap g pa-gat">🎂<small>🎁</small></span><span class="pa-bulle">🎉 Joyeux anniversaire'+(nm?' <b>'+esc(nm)+'</b>':'')+' ! 🎈</span><span class="pa-sap d">🎈🎈<small>🎁🎉</small></span>';
+    document.body.appendChild(e);
   }
   function planPere(){
     clearTimeout(tPere);tPere=null;
-    if(P.fond!=='noel')return;
-    tPere=setTimeout(function(){pereNoel();planPere();},22000+Math.random()*28000);
+    sapins();
+    if(P.fond!=='noel'&&P.fond!=='anniv')return;
+    tPere=setTimeout(function(){pereNoel();planPere();},14000+Math.random()*18000);
   }
   /* ----- lisibilité garantie : tout texte trop proche de son fond (ex. texte clair sur étiquette blanche) est corrigé automatiquement ----- */
   function cRgb(c){var m=/rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.]+))?/.exec(c||'');return m?[+m[1],+m[2],+m[3],m[4]===undefined?1:+m[4]]:null;}
@@ -1285,6 +1323,38 @@ var PARAM=(function(){
         walk(ro,pb);}
     }catch(e){}
   }
+  /* ----- verrouillage de l'espace professeur (aussi sur la tablette maître) ----- */
+  var VK='eps_verrou';
+  function ecranCode(){
+    if(document.getElementById('pa-verrou-ov'))return;
+    var ov=document.createElement('div');ov.id='pa-verrou-ov';
+    ov.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#0e1522;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:system-ui,sans-serif';
+    ov.innerHTML='<div><h2 style="margin:0 0 8px">🔒 Espace professeur verrouillé</h2><p style="margin:0 0 14px;opacity:.85">Code enseignant :</p><input type="text" inputmode="numeric" autocomplete="off" name="vrl" style="font:inherit;font-size:26px;text-align:center;letter-spacing:.3em;width:7em;padding:8px;border-radius:10px;border:0"><p class="e" style="color:#ff8a8a;min-height:1.4em;margin:8px 0"></p><button type="button" style="font:inherit;font-size:18px;padding:10px 22px;border-radius:10px;border:0;background:#ff9a3c;color:#fff;font-weight:700;cursor:pointer">Déverrouiller</button></div>';
+    var put=function(){if(!document.body){setTimeout(put,20);return;}document.body.appendChild(ov);var i=ov.querySelector('input');setTimeout(function(){i.focus();},80);
+      var go=function(){if(i.value.trim()==='3535'){try{sessionStorage.removeItem(VK);}catch(e){}ov.remove();majPastille();}else{ov.querySelector('.e').textContent='Code incorrect.';i.value='';}};
+      ov.querySelector('button').onclick=go;i.addEventListener('keydown',function(e){if(e.key==='Enter')go();});};
+    put();
+  }
+  function verrouProf(){
+    try{['tournoi_code','bia_code','co_pro'].forEach(function(k){sessionStorage.removeItem(k);});sessionStorage.setItem(VK,'1');}catch(e){}
+    var h=window.PARAM&&window.PARAM.onVerrou;
+    if(typeof h==='function'){try{h();}catch(e){}}else ecranCode();
+    majPastille();
+    try{var t=document.createElement('div');t.textContent='🔒 Espace professeur verrouillé';t.style.cssText='position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:2147483001;background:#0e1522;color:#fff;padding:10px 18px;border-radius:12px;font:700 16px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.4)';document.body.appendChild(t);setTimeout(function(){t.remove();},2200);}catch(e){}
+  }
+  function majPastille(){
+    try{
+      var ouvert=true;var f=window.PARAM&&window.PARAM.etatProf;if(typeof f==='function')ouvert=!!f();
+      var p=document.getElementById('pa-verrou');
+      if(!ouvert||document.documentElement.classList.contains('en-portail')){if(p)p.remove();return;}
+      if(p||!document.body)return;
+      p=document.createElement('button');p.id='pa-verrou';p.type='button';p.className='no-print';p.textContent='🔒 Verrouiller';p.title='Verrouille l\'espace professeur sur cette tablette (le code sera redemandé)';
+      p.style.cssText='position:fixed;left:10px;bottom:104px;z-index:2147482000;border:2px solid #b84a00;background:linear-gradient(135deg,#ff9a3c,#f26b00);color:#fff;font:800 15px system-ui,sans-serif;padding:10px 16px;border-radius:14px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)';
+      p.onclick=verrouProf;document.body.appendChild(p);
+    }catch(e){}
+  }
+  try{if(sessionStorage.getItem(VK)==='1'&&!(window.PARAM&&window.PARAM.onVerrou)){setTimeout(function(){if(!(window.PARAM&&window.PARAM.onVerrou))ecranCode();},300);}}catch(e){}
+  setInterval(majPastille,1500);setTimeout(majPastille,600);
   var tContr=null;
   function planContraste(){clearTimeout(tContr);tContr=setTimeout(contraste,250);}
   try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t&&t.nodeType===1&&(t.id==='pa-style'||t.classList&&t.classList.contains('pa-pere')))continue;planContraste();return;}}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});}catch(e){}
@@ -1294,8 +1364,8 @@ var PARAM=(function(){
   document.addEventListener('visibilitychange',function(){if(!document.hidden)planPere();});
   try{if(window.top!==window)document.documentElement.classList.add('en-portail');}catch(e){document.documentElement.classList.add('en-portail');}
   appliquer();
-  if(P.fond==='noel')setTimeout(pereNoel,5000);
-  return {P:P,vue:vue,appliquer:appliquer,rerender:null,onChange:null,partage:partage,recevoir:recevoir,pereNoel:pereNoel};
+  if(P.fond==='noel'||P.fond==='anniv')setTimeout(pereNoel,5000);
+  return {P:P,vue:vue,appliquer:appliquer,rerender:null,onChange:null,partage:partage,recevoir:recevoir,pereNoel:pereNoel,verrouProf:verrouProf,onVerrou:null,etatProf:null};
 })();
 /* ---------- Pas de clé / carte / adresse Google au-dessus du clavier : on coupe le remplissage automatique ---------- */
 (function(){
@@ -3216,7 +3286,7 @@ window.addEventListener('beforeunload',function(e){if(verrou){e.preventDefault()
 majBoutonFS();if(verrou)afficherVerrou();
 
 /* ---------- Démarrage ---------- */
-PARAM.rerender=render;
+PARAM.rerender=render;PARAM.onVerrou=function(){CODE=null;vue='tournoi';render();};PARAM.etatProf=function(){return !!CODE;};
 chargerCache();
 vidCharger().then(function(){if(vidInfo.n&&typeof render==='function'&&MODE)render();});
 setSync();
