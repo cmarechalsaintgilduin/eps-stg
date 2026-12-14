@@ -3311,19 +3311,19 @@ if(HTTP){
 <script id="kb">
 /* ---------- Clavier intégré (par tablette) : s'affiche sous la case à remplir, sans clavier système ni barre « clé / carte bancaire » ---------- */
 (function(){
-  var KEY='eps_clavier',on=false,tgt=null,loc=null,shift=false,numMode=null,kb=null,pill=null,hKb=0,ovs=[];
-  try{on=localStorage.getItem(KEY)==='on';}catch(e){}
+  var KEY='eps_clavier2',on=true,tgt=null,loc=null,shift=false,numMode=null,kb=null,pill=null,hKb=0,ovs=[];
+  try{on=localStorage.getItem(KEY)!=='off';}catch(e){}
   var TXT=[['a','z','e','r','t','y','u','i','o','p','⌫'],['q','s','d','f','g','h','j','k','l','m'],['⇧','w','x','c','v','b','n',"'",'-','.'],['é','è','ê','à','ç','ù','ï','ô','î','û','œ']];
   var NUM=[['7','8','9','/','⌫'],['4','5','6',':','▶'],['1','2','3','-','✔'],['0',',','.','◀','✕']];
   function css(){
     if(document.getElementById('kb-css'))return;
     var s=document.createElement('style');s.id='kb-css';
     s.textContent='#kb-pad{position:fixed;left:0;right:0;bottom:0;z-index:2147483200;background:#1b2538;padding:8px 8px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none;touch-action:manipulation;font-family:system-ui,sans-serif}'
-    +'#kb-pad .kr{display:flex;gap:6px;margin-bottom:6px;justify-content:center}#kb-pad .kr:last-child{margin-bottom:0}'
-    +'#kb-pad button{flex:1 1 0;min-width:0;height:46px;border:0;border-radius:10px;background:#f4f6fa;color:#14213d;font:600 21px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35);padding:0}'
+    +'#kb-pad .kr{display:flex;gap:7px;margin-bottom:7px;justify-content:center}#kb-pad .kr:last-child{margin-bottom:0}'
+    +'#kb-pad button{flex:1 1 0;min-width:0;height:58px;border:0;border-radius:12px;background:#f4f6fa;color:#14213d;font:600 21px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.35);padding:0}'
     +'#kb-pad button:active{background:#cfd8ea;transform:translateY(1px)}#kb-pad button.sp{background:#46556f;color:#fff;font-size:18px}#kb-pad button.ok{background:#2e8b57;color:#fff}#kb-pad button.nx{background:#1f6f8b;color:#fff;font-size:16px;white-space:nowrap}#kb-pad button.on{background:#ff9a3c;color:#fff}#kb-pad button.sw{flex:2.2 1 0}#kb-pad button.sp2{flex:5 1 0;font-size:16px;background:#fff}'
     +'#kb-pad .kh{color:#cfd8ea;font:600 13px system-ui,sans-serif;text-align:center;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
-    +'#kb-toggle{position:fixed;right:10px;bottom:56px;z-index:2147482000;border:2px solid #46556f;background:#fff;color:#14213d;font:800 15px system-ui,sans-serif;padding:10px 14px;border-radius:14px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}#kb-toggle.on{background:#2e8b57;border-color:#1c6b40;color:#fff}'
+    +'#kb-toggle{position:fixed;left:6px;top:1px;z-index:2147482000;border:2px solid #46556f;background:#fff;color:#14213d;font:800 12px system-ui,sans-serif;padding:2px 10px;border-radius:10px;min-height:0;height:26px;line-height:1;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.3)}#kb-toggle.on{background:#2e8b57;border-color:#1c6b40;color:#fff}'
     +'@media print{#kb-pad,#kb-toggle{display:none!important}}';
     (document.head||document.documentElement).appendChild(s);
   }
@@ -3460,13 +3460,38 @@ if(HTTP){
     var e2=cur();var up=shift&&!(e2&&numeric(e2)&&numMode!==false);
     ins(up?k.toUpperCase():k);
   }
+
+  function demandeCode(){
+    return new Promise(function(res){
+      var v=document.createElement('div');v.className='no-print';
+      v.style.cssText='position:fixed;inset:0;z-index:2147483600;background:rgba(10,20,40,.6);display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif';
+      var val='';
+      var rows=[['1','2','3'],['4','5','6'],['7','8','9'],['⌫','0','OK']];
+      v.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;width:min(340px,92vw);text-align:center"><div style="font:700 18px system-ui;color:#14213d;margin-bottom:4px">🔑 Code professeur</div><div style="color:#5b6b80;font-size:13px;margin-bottom:8px">pour activer / désactiver le clavier</div><div id="kbc-d" style="font:700 30px system-ui;letter-spacing:8px;height:42px;line-height:42px;border:2px solid #d9dee4;border-radius:10px;margin-bottom:6px"></div><div id="kbc-e" style="color:#c0362c;height:20px;font-size:14px"></div>'
+        +rows.map(function(r){return '<div style="display:flex;gap:8px;margin-bottom:8px">'+r.map(function(k){return '<button type="button" data-k="'+k+'" style="flex:1;height:60px;border:0;border-radius:12px;background:'+(k==='OK'?'#2e8b57;color:#fff':'#eef1f4;color:#14213d')+';font:700 24px system-ui;cursor:pointer">'+k+'</button>';}).join('')+'</div>';}).join('')
+        +'<button type="button" data-k="X" style="border:0;background:none;color:#5b6b80;font:600 15px system-ui;padding:8px;cursor:pointer">Annuler</button></div>';
+      document.body.appendChild(v);
+      var d=v.querySelector('#kbc-d'),e=v.querySelector('#kbc-e');
+      v.addEventListener('click',function(ev){
+        var b=ev.target.closest('button[data-k]');if(!b){if(ev.target===v){v.remove();res(false);}return;}
+        var k=b.dataset.k;
+        if(k==='X'){v.remove();res(false);}
+        else if(k==='⌫'){val=val.slice(0,-1);}
+        else if(k==='OK'){if(val==='3535'){v.remove();res(true);return;}e.textContent='Code incorrect.';val='';}
+        else if(val.length<8){val+=k;e.textContent='';}
+        d.textContent=val.replace(/./g,'•');
+      });
+    });
+  }
   function makePill(){
     if(pill||!document.body)return;css();
     pill=document.createElement('button');pill.id='kb-toggle';pill.type='button';pill.className='no-print';
-    pill.onclick=function(){on=!on;try{localStorage.setItem(KEY,on?'on':'off');}catch(e){}paint();prepAll();if(!on&&kb)hide();};
+    pill.onclick=function(){
+      demandeCode().then(function(ok){if(!ok)return;on=!on;try{localStorage.setItem(KEY,on?'on':'off');}catch(e){}paint();prepAll();if(!on&&kb)hide();});
+    };
     document.body.appendChild(pill);paint();
   }
-  function paint(){if(!pill)return;pill.className='no-print'+(on?' on':'');pill.textContent=on?'⌨️ Clavier : oui':'⌨️';pill.title=on?'Clavier intégré activé sur cette tablette (toucher pour le désactiver)':'Activer le clavier intégré sur cette tablette';}
+  function paint(){if(!pill)return;pill.className='no-print'+(on?' on':'');pill.textContent=on?'⌨️ Clavier : oui':'⌨️ Clavier : non';pill.title=on?'Clavier intégré activé sur cette tablette (toucher pour le désactiver)':'Activer le clavier intégré sur cette tablette';}
   document.addEventListener('focusin',function(ev){
     if(!on)return;var e=ev.target;if(!editable(e)||e.dataset.kbskip)return;prep(e);
     if(tgt&&tgt!==e)fireChange();
