@@ -3314,7 +3314,7 @@ if(HTTP){
   var KEY='eps_clavier2',on=true,tgt=null,loc=null,shift=false,numMode=null,kb=null,pill=null,hKb=0,ovs=[];
   try{on=localStorage.getItem(KEY)!=='off';}catch(e){}
   var TXT=[['a','z','e','r','t','y','u','i','o','p','⌫'],['q','s','d','f','g','h','j','k','l','m'],['⇧','w','x','c','v','b','n',"'",'-','.'],['é','è','ê','à','ç','ù','ï','ô','î','û','œ']];
-  var NUM=[['7','8','9','/','⌫'],['4','5','6',':','▶'],['1','2','3','-','✔'],['0',',','.','◀','✕']];
+  var NUM=[['1','2','3','/','⌫'],['4','5','6',':','▶'],['7','8','9','-','✔'],['◀',',','0','.','✕']];
   function css(){
     if(document.getElementById('kb-css'))return;
     var s=document.createElement('style');s.id='kb-css';
