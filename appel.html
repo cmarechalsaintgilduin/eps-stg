@@ -1152,8 +1152,8 @@ function dialogue(titre,corps,boutons){
   return new Promise(function(res){
     var v=document.createElement('div');v.className='voile';
     v.innerHTML='<div class="modal" role="dialog"><h3>'+titre+'</h3><div>'+corps+'</div><div class="boutons">'+boutons.map(function(b,i){return '<button class="btn '+(b.cls||'')+'" data-i="'+i+'">'+b.label+'</button>';}).join('')+'</div></div>';
-    document.body.appendChild(v);
-    v.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b){var bt=boutons[+b.dataset.i];v.remove();res({val:bt.val,root:v});}else if(e.target===v){v.remove();res({val:false,root:v});}});
+    document.body.appendChild(v);var t0=Date.now();
+    v.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(b){var bt=boutons[+b.dataset.i];v.remove();res({val:bt.val,root:v});}else if(e.target===v&&Date.now()-t0>800){v.remove();res({val:false,root:v});}});
     var f=v.querySelector('input:not([type=checkbox]):not([type=radio])');if(f)setTimeout(function(){f.focus();},50);
   });
 }
@@ -1262,6 +1262,7 @@ function cmp(a,b){return String(a).localeCompare(String(b),'fr',{sensitivity:'ba
 function cleNom(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z]/g,'');}
 function code(){
   if(CODE)return Promise.resolve(true);
+  if(window.EPS_demandeCode)return window.EPS_demandeCode().then(function(ok){if(ok){CODE=true;try{sessionStorage.setItem('appel_code','1');}catch(e){}majBandeau();}return ok;});
   return dialogue('🔑 Code professeur','<div class="champ"><input type="password" id="codeIn" inputmode="numeric" autocomplete="off" placeholder="Code"></div>',[{label:'Annuler',val:false},{label:'Valider',val:true,cls:'primaire'}]).then(function(r){
     if(r.val!==true)return false;
     if($('#codeIn',r.root).value.trim()!=='3535'){toast('Code incorrect.');return false;}
@@ -1482,8 +1483,10 @@ app.addEventListener('change',function(e){
     if(t.dataset.f==='prio')e2.prio=t.checked;else e2[t.dataset.f]=t.value.replace(/\s+/g,' ').trim();wEl(g,e2);}
 });
 app.addEventListener('input',function(e){if(e.target.id==='rech'){S.q=e.target.value;sauver();var p=e.target.selectionStart;render();var r=$('#rech');if(r){r.focus();try{r.setSelectionRange(p,p);}catch(x){}}}});
-app.addEventListener('click',async function(ev){
+app.addEventListener('click',function(ev){var p=clic(ev);if(p&&p.catch)p.catch(function(e){toast('Erreur : '+(e&&e.message||e));});});
+async function clic(ev){
   var b=ev.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,g=gr();
+  if((a==='newSe'||a==='lockSe')&&!g){toast('Aucun groupe sélectionné : importe ton tableur dans « Élèves et import ».');return;}
   if(a==='grp'){S.cur=b.dataset.i;sauver();render();}
   else if(a==='prof'){if(await code())render();}
   else if(a==='newSe'&&g){if(!(await code()))return;ouvrir(g);render();toast('Séance créée à '+dH(Date.now())+'.');}
@@ -1522,7 +1525,7 @@ app.addEventListener('click',async function(ev){
     }
     inval();render();
   }
-});
+}
 function dtIso(t){var d=new Date(t);return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());}
 PARAM.onVerrou=function(){CODE=false;try{sessionStorage.removeItem('appel_code');}catch(e){}majBandeau();vue='appel';render();};
 PARAM.etatProf=function(){return CODE;};
@@ -1698,10 +1701,10 @@ PARAM.rerender=render;
       v.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;width:min(340px,92vw);text-align:center"><div style="font:700 18px system-ui;color:#14213d;margin-bottom:4px">🔑 Code professeur</div><div style="color:#5b6b80;font-size:13px;margin-bottom:8px">pour activer / désactiver le clavier</div><div id="kbc-d" style="font:700 30px system-ui;letter-spacing:8px;height:42px;line-height:42px;border:2px solid #d9dee4;border-radius:10px;margin-bottom:6px"></div><div id="kbc-e" style="color:#c0362c;height:20px;font-size:14px"></div>'
         +rows.map(function(r){return '<div style="display:flex;gap:8px;margin-bottom:8px">'+r.map(function(k){return '<button type="button" data-k="'+k+'" style="flex:1;height:60px;border:0;border-radius:12px;background:'+(k==='OK'?'#2e8b57;color:#fff':'#eef1f4;color:#14213d')+';font:700 24px system-ui;cursor:pointer">'+k+'</button>';}).join('')+'</div>';}).join('')
         +'<button type="button" data-k="X" style="border:0;background:none;color:#5b6b80;font:600 15px system-ui;padding:8px;cursor:pointer">Annuler</button></div>';
-      document.body.appendChild(v);
+      document.body.appendChild(v);var t0=Date.now();
       var d=v.querySelector('#kbc-d'),e=v.querySelector('#kbc-e');
       v.addEventListener('click',function(ev){
-        var b=ev.target.closest('button[data-k]');if(!b){if(ev.target===v){v.remove();res(false);}return;}
+        var b=ev.target.closest('button[data-k]');if(!b){if(ev.target===v&&Date.now()-t0>800){v.remove();res(false);}return;}
         var k=b.dataset.k;
         if(k==='X'){v.remove();res(false);}
         else if(k==='⌫'){val=val.slice(0,-1);}
@@ -1711,6 +1714,7 @@ PARAM.rerender=render;
       });
     });
   }
+  window.EPS_demandeCode=demandeCode;
   function makePill(){
     if(pill||!document.body)return;css();
     pill=document.createElement('button');pill.id='kb-toggle';pill.type='button';pill.className='no-print';
